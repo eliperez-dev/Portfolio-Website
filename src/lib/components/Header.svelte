@@ -13,7 +13,6 @@
             <a href="/#about" class="nav-link text-zinc-400 hover:text-[var(--color-schematic-primary)] transition-colors">About</a>
             <a href="/#projects" class="nav-link text-zinc-400 hover:text-[var(--color-schematic-primary)] transition-colors">Projects</a>
             <a href="/#contact" class="nav-link text-zinc-400 hover:text-[var(--color-schematic-primary)] transition-colors">Contact</a>
-            <a href="/blog" class="nav-link text-zinc-400 hover:text-[var(--color-schematic-primary)] transition-colors">Blog</a>
         </nav>
 
         <div class="flex items-center gap-4 z-10">

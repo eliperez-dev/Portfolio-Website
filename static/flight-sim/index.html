@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" style="margin:0;padding:0;width:100%;height:100%;overflow:hidden;">
+<head>
+    <meta charset="UTF-8">
+    <title>Browser Flight Sim</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+        canvas { display: block; width: 100% !important; height: 100% !important; }
+    </style>
+<script type="module">
+import init, * as bindings from './browser-flight-sim-199493e77b56fabb.js';
+const wasm = await init({ module_or_path: './browser-flight-sim-199493e77b56fabb_bg.wasm' });
+window.wasmBindings = bindings;
+dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
+</script>
+<link rel="modulepreload" href="./browser-flight-sim-199493e77b56fabb.js" crossorigin="anonymous" integrity="sha384-0cTabFgVQ2hwpiAaoMXqJh2zRSkEmK7D/sqKl59UDJ+4TUjy3YU36dFZePnrwNwX"><link rel="preload" href="./browser-flight-sim-199493e77b56fabb_bg.wasm" crossorigin="anonymous" integrity="sha384-TXQqxSJCAaHRJ3vzG3Bt8h5TTBQ1oaECHsZ9+OjDTIiQdoaCxKEJPRtlfxaqNkEK" as="fetch" type="application/wasm"></head>
+<body>
+</body>
+</html>

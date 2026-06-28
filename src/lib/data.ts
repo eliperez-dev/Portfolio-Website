@@ -9,6 +9,7 @@ export interface Project {
     links: {
         live?: string;
         github?: string;
+        embed?: string;
     };
     // Case Study specific fields
     overview?: string;
@@ -149,6 +150,36 @@ export const projects: Project[] = [
     },
     {
         id: 5,
+        slug: "browser-flight-sim",
+        title: "Browser Flight Simulator",
+        subtitle: "Physics-accurate Cessna 172 running at 60 Hz in WebAssembly",
+        description: "A research-grade aerodynamic flight simulator built in Rust with Bevy and Avian3D, compiled to WebAssembly. Features a surface-by-surface Cessna 172 flight model, procedurally generated infinite terrain, and a full day-night cycle — no install, no backend.",
+        technologies: ["Rust", "Bevy 0.18 (ECS)", "Avian3D", "WebAssembly", "Trunk", "bevy_egui", "Perlin Noise"],
+        features: [
+            "Khan & Nahon 2015 aerodynamic model — wings, ailerons, elevator, rudder, flaps each computed independently",
+            "Procedural infinite world with biome climate system, LOD terrain streaming, and 28-chunk (~6 km) render distance",
+            "Deterministic airport grid with 5 classes, terrain flattening, runway lights, and ICAO-style identifiers",
+            "Live-tunable physics constants via egui debug panel — no recompile needed",
+            "Dual-camera pipeline rendering to a 640×360 texture upscaled with integer pixel scaling"
+        ],
+        links: {
+            github: "https://github.com/eliperez-dev/browser-flight-sim",
+            embed: "/flight-sim/index.html"
+        },
+        overview: "A full aerodynamic simulation of a Cessna 172, ported from an academic flight model (Khan & Nahon 2015) and running entirely in the browser via WebAssembly. Built with Bevy's ECS architecture, the simulator models each control surface independently, generates an infinite procedural world with biome-aware terrain and streamed LOD chunks, and runs physics at a fixed 60 Hz decoupled from the render framerate.",
+        challenges: [
+            "Implementing a surface-by-surface aerodynamic model with ground effect, servo lag, and a full engine state machine in a real-time ECS architecture",
+            "Streaming infinite procedural terrain on the WASM main thread without stalls — rate-limited chunk generation and async mesh baking on AsyncComputeTaskPool",
+            "Building a dual-camera pipeline that renders to a low-res texture and upscales with integer pixel scaling for a clean retro aesthetic, while keeping Bevy's renderer compatible with the browser canvas"
+        ],
+        outcomes: [
+            "Achieved stable 60 Hz physics with smooth visual interpolation in a WASM environment",
+            "Delivered a self-contained ~95 MB static bundle requiring no backend or install",
+            "Built a live-tuning egui panel covering every physics constant, enabling rapid iteration without recompiling"
+        ]
+    },
+    {
+        id: 6,
         slug: "portfolio",
         title: "Portfolio Website",
         subtitle: "Built with SvelteKit, TypeScript, and Rust WASM",

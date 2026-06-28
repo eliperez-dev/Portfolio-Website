@@ -134,15 +134,6 @@
     import { viewport } from '$lib/actions';
 </script>
 
-<style>
-    @keyframes scan {
-        0% { transform: translateY(-100%); }
-        100% { transform: translateY(100%); }
-    }
-    .scan-bar {
-        animation: scan 8s linear infinite;
-    }
-</style>
 
 <section id="telemetry" class="py-20 relative border-t border-zinc-800 overflow-hidden">
     <!-- Background grid decoration -->
@@ -216,60 +207,20 @@
         <div class="flex-1 text-right">ALT: {displayAlt}</div>
     </div>
 
-    <div class="relative w-full h-[500px] border border-zinc-700 bg-black/50 group overflow-hidden">
-        
+    <div class="relative w-full border border-zinc-700 bg-black/50 overflow-hidden" style="aspect-ratio: 16/9;">
+
         <div class="absolute -top-1 -left-1 w-4 h-4 border-t-2 border-l-2 border-[var(--color-schematic-primary)] z-30"></div>
         <div class="absolute -top-1 -right-1 w-4 h-4 border-t-2 border-r-2 border-[var(--color-schematic-primary)] z-30"></div>
         <div class="absolute -bottom-1 -left-1 w-4 h-4 border-b-2 border-l-2 border-[var(--color-schematic-primary)] z-30"></div>
         <div class="absolute -bottom-1 -right-1 w-4 h-4 border-b-2 border-r-2 border-[var(--color-schematic-primary)] z-30"></div>
 
         {#if locationEnabled && !isLocating}
-            <iframe 
+            <iframe
                 src={iframeUrl}
-                title="Until Every Cage Is Empty" 
+                title="Until Every Cage Is Empty"
                 allow="geolocation"
-                class="w-full h-full border-0 relative z-10"
+                class="absolute inset-0 w-full h-full border-0"
             ></iframe>
-            
-            <div class="pointer-events-none absolute inset-0 z-20 overflow-hidden">
-                <div class="absolute inset-0 bg-[linear-gradient(rgba(34,211,238,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(34,211,238,0.03)_1px,transparent_1px)] bg-[size:80px_80px] md:bg-[size:40px_40px] z-10"></div>
-                
-                <div class="absolute inset-0 bg-[linear-gradient(transparent_50%,rgba(0,0,0,0.4)_50%)] bg-[size:100%_4px] z-10 opacity-5 md:opacity-20"></div>
-
-                <div class="absolute inset-0 h-full w-full bg-[linear-gradient(to_bottom,transparent,var(--color-schematic-primary-dim),transparent)] scan-bar z-20"></div>
-                
-                <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_70%,rgba(0,0,0,0.5)_100%)] md:bg-[radial-gradient(circle_at_center,transparent_40%,rgba(0,0,0,0.6)_100%)] z-20"></div>
-
-                <div class="hidden md:flex absolute top-4 left-4 font-mono text-[10px] text-[var(--color-schematic-primary)] z-40 flex-col gap-1 tracking-widest opacity-80">
-                    <div class="font-bold border-b border-[var(--color-schematic-primary)]/30 pb-1 mb-1">LIVE WEBSITE DEMO</div>
-                    <div>LAT: {displayLat}</div>
-                    <div>LNG: {displayLng}</div>
-                    <div>ALT: {displayAlt} // ORBITAL</div>
-                </div>
-
-                <div class="hidden md:block absolute top-4 right-4 font-mono text-[10px] text-[var(--color-schematic-primary)] z-40 text-right opacity-80">
-                    <div>{timeString}</div>
-                </div>
-
-                <div class="absolute bottom-4 right-4 font-mono text-[10px] text-[var(--color-schematic-primary)] z-40 text-right opacity-80">
-                    <div>LINK_STATUS: STABLE</div>
-                </div>
-
-                <div class="absolute bottom-4 left-4 font-mono text-[10px] text-[var(--color-schematic-primary)] z-40 opacity-80 flex items-end gap-2">
-                    <div class="w-[1px] h-8 bg-[var(--color-schematic-primary)]/50"></div>
-                    <div class="h-[1px] w-24 bg-[var(--color-schematic-primary)]/50 relative">
-                        <div class="absolute bottom-0 left-0 h-1 w-[1px] bg-[var(--color-schematic-primary)]"></div>
-                        <div class="absolute bottom-0 right-0 h-1 w-[1px] bg-[var(--color-schematic-primary)]"></div>
-                        <div class="absolute -top-4 left-0">0</div>
-                        <div class="absolute -top-4 right-0">{displayScale}</div>
-                    </div>
-                </div>
-
-                <!-- <div class="hidden md:block absolute inset-0 z-10 pointer-events-none opacity-80">
-                    <div class="absolute top-[65%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 border-5 border-[var(--color-schematic-primary)]/100 rounded-full"></div>
-                    <div class="absolute top-[65%] left-1/2 w-1 h-1 bg-[var(--color-schematic-primary)] rounded-full -translate-x-1/2 -translate-y-1/2"></div>
-                </div> -->
-            </div>
         {:else}
             <div class="absolute inset-0 flex items-center justify-center flex-col gap-4">
                 <div class="w-16 h-16 border-2 border-zinc-800 rounded-full flex items-center justify-center animate-[spin_10s_linear_infinite]">

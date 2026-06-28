@@ -61,7 +61,7 @@
             class="text-3xl font-bold font-mono text-white flex items-center gap-4 mb-16 animate-on-scroll"
             use:viewport
         >
-			<span class="text-[var(--color-schematic-primary)]">03.</span> Experience
+			<span class="text-[var(--color-schematic-primary)]">04.</span> Experience
 		</h2>
 
 		<div class="grid lg:grid-cols-3 gap-8">

@@ -3,11 +3,11 @@
 	import Gallery from '$lib/components/Gallery.svelte';
 
 	let { data }: { data: PageData } = $props();
-	const { project } = data;
+	const n = (i: number) => data.project.links.embed ? i + 1 : i;
 </script>
 
 <svelte:head>
-	<title>{project.title} | Case Study</title>
+	<title>{data.project.title} | Case Study</title>
 </svelte:head>
 
 {#snippet sectionHeader(num, title)}
@@ -30,29 +30,29 @@
 			<div class="flex flex-col md:flex-row gap-8 justify-between items-start md:items-end">
 				<div class="max-w-3xl">
 					<div class="flex items-center gap-3 text-[var(--color-schematic-primary)] font-mono text-xs mb-4">
-						<span class="px-2 py-0.5 border border-[var(--color-schematic-primary)] bg-[var(--color-schematic-primary)]/10">ID: {project.id}</span>
+						<span class="px-2 py-0.5 border border-[var(--color-schematic-primary)] bg-[var(--color-schematic-primary)]/10">ID: {data.project.id}</span>
 						<span class="text-zinc-600">//</span>
 						<span>STATUS: COMPLETED</span>
 					</div>
 					
 					<h1 class="text-3xl md:text-5xl font-bold font-mono text-white mb-4 tracking-tight">
-						{project.title}
+						{data.project.title}
 					</h1>
 					
 					<p class="text-lg md:text-xl text-zinc-400 font-mono leading-relaxed">
-						{project.subtitle}
+						{data.project.subtitle}
 					</p>
 				</div>
 
 				<div class="flex gap-3 shrink-0">
 					{#if project.links.live}
-						<a href={project.links.live} target="_blank" rel="noopener noreferrer" 
+						<a href={data.project.links.live} target="_blank" rel="noopener noreferrer" 
 						   class="px-5 py-2.5 bg-[var(--color-schematic-primary)] text-black hover:bg-white transition-colors font-mono text-xs font-bold uppercase tracking-wider">
 							Open Deployment
 						</a>
 					{/if}
 					{#if project.links.github}
-						<a href={project.links.github} target="_blank" rel="noopener noreferrer"
+						<a href={data.project.links.github} target="_blank" rel="noopener noreferrer"
 						   class="px-5 py-2.5 border border-zinc-700 text-zinc-300 hover:border-white hover:text-white transition-colors font-mono text-xs font-bold uppercase tracking-wider">
 							Source Code
 						</a>
@@ -61,20 +61,37 @@
 			</div>
 		</header>
 
+		{#if project.links.embed}
+			<section class="mb-16">
+				{@render sectionHeader(1, "Live Demo")}
+				<div class="border-2 border-zinc-700 bg-zinc-950 overflow-hidden" style="aspect-ratio: 16/9; width: 100%;">
+					<iframe
+						src={data.project.links.embed}
+						title="{data.project.title} — live demo"
+						class="w-full h-full border-0"
+						allow="fullscreen"
+					></iframe>
+				</div>
+				<p class="text-zinc-600 font-mono text-xs mt-3">
+					Click inside the frame to capture input. Controls: Arrow keys — pitch/roll &nbsp;|&nbsp; A/D — rudder &nbsp;|&nbsp; =/- — throttle &nbsp;|&nbsp; I — engine starter &nbsp;|&nbsp; F3 — debug panel &nbsp;|&nbsp; F — camera
+				</p>
+			</section>
+		{/if}
+
 		<div class="grid lg:grid-cols-12 gap-12 items-start">
-			
+
 			<div class="lg:col-span-8 space-y-16 min-w-0">
-				
+
 				<section>
-					{@render sectionHeader(1, "System Overview")}
+					{@render sectionHeader(n(1), "System Overview")}
 					<div class="text-zinc-300 leading-7 text-base md:text-lg font-light">
-						<p>{project.overview || project.description}</p>
+						<p>{data.project.overview || project.description}</p>
 					</div>
 				</section>
 
 				{#if project.challenges}
 					<section>
-						{@render sectionHeader(2, "Engineering Challenges")}
+						{@render sectionHeader(n(2), "Engineering Challenges")}
 						<div class="grid md:grid-cols-2 gap-4">
 							{#each project.challenges as challenge, i}
 								<div class="bg-zinc-900/50 border border-zinc-800 p-5 hover:border-[var(--color-schematic-primary)] transition-colors group">
@@ -90,7 +107,7 @@
 
 				{#if project.outcomes}
 					<section>
-						{@render sectionHeader(3, "System Outcomes")}
+						{@render sectionHeader(n(3), "System Outcomes")}
 						<ul class="space-y-3">
 							{#each project.outcomes as outcome}
 								<li class="flex items-start gap-4 text-zinc-300 text-base">
@@ -104,9 +121,9 @@
 
 				{#if project.gallery}
 					<section>
-						{@render sectionHeader(4, "Visual Records")}
+						{@render sectionHeader(n(4), "Visual Records")}
 						<div class="border border-zinc-800 bg-zinc-900/30 p-2">
-							<Gallery path={project.gallery.path} images={project.gallery.images} />
+							<Gallery path={data.project.gallery.path} images={data.project.gallery.images} />
 						</div>
 					</section>
 				{/if}
