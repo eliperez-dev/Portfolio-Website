@@ -2,44 +2,30 @@
 	const experiences = [
 		{
 			id: 1,
-			title: "Lead Software Engineer & Founder",
-			company: "Until Every Cage is Empty (Open Source)",
-			period: "June 2025 - Present",
-			location: "Remote",
+			title: "Software Engineer",
+			company: "Northwood Space",
+			period: "Jul 2026 - Present",
+			location: "Los Angeles, CA",
 			type: "Full-time",
-			description: "Leading development of a global animal rights data platform.",
+			description: "Building safety-critical software for ground station infrastructure.",
 			highlights: [
-				"Architected full-stack Rust/JS application serving 54k+ data points",
-				"Managing open-source contributors and roadmap",
-				"Awarded seed grant by The Pollination Project Foundation"
+				"Build high-fidelity hardware simulators in Rust",
+				"Architect and maintain orchestration software for ground site health and bring-up",
+				"Work across systems and async Rust to support mission-critical ground operations"
 			]
 		},
 		{
 			id: 2,
-			title: "Technical Lead – Embedded Systems",
-			company: "IEEE Student Branch",
-			period: "Nov 2025 - Present",
-			location: "Chula Vista, CA",
-			type: "Volunteer",
-			description: "Spearheading technical strategy for autonomous robotics.",
+			title: "Software Engineer Intern",
+			company: "Northwood Space",
+			period: "Mar 2026 - Jul 2026",
+			location: "Los Angeles, CA",
+			type: "Internship",
+			description: "Interned on the ground station software team ahead of converting full-time.",
 			highlights: [
-				"Defining software roadmap for autonomous aerial robotics",
-				"Leading hardware evaluation (flight controllers, IMUs)",
-				"Organizing technical workshops for firmware development"
-			]
-		},
-		{
-			id: 3,
-			title: "Software Engineer",
-			company: "Fish Defender",
-			period: "Oct 2025 - Dec 2025",
-			location: "Remote",
-			type: "Contract",
-			description: "Building a serverless mapping application for activists.",
-			highlights: [
-				"Built serverless backend on Cloudflare Workers",
-				"Implemented vanilla JS frontend for data visualization",
-				"Integrated Google Sheets API for data management"
+				"Contributed to hardware simulators and site orchestration tooling in Rust",
+				"Ramped up on safety-critical, low-latency async systems",
+				"Converted to a full-time offer after 5 months"
 			]
 		},
 	];
@@ -47,7 +33,7 @@
 	const education = {
 		school: "Southwestern College",
 		degree: "A.S. in Computer Science",
-		period: "Current",
+		period: "In Progress",
 		location: "Chula Vista, CA",
 		courses: ["Data Structures & Algorithms", "Object-Oriented Programming", "Computer Architecture"]
 	};

@@ -15,14 +15,6 @@
             <a href="/#contact" class="nav-link text-zinc-400 hover:text-[var(--color-schematic-primary)] transition-colors">Contact</a>
         </nav>
 
-        <div class="flex items-center gap-4 z-10">
-             <a 
-                href="/resume" 
-                class="hidden sm:block px-4 py-2 border border-zinc-700 text-zinc-300 text-xs font-mono uppercase hover:border-[var(--color-schematic-primary)] hover:text-[var(--color-schematic-primary)] transition-colors"
-            >
-                Resume
-            </a>
-        </div>
     </div>
 </header>
 

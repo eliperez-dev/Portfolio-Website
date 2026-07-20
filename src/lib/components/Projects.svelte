@@ -10,7 +10,7 @@
             class="text-3xl font-bold font-mono text-white flex items-center gap-4 mb-16 animate-on-scroll"
             use:viewport
         >
-			<span class="text-[var(--color-schematic-primary)]">04.</span> Featured Projects
+			<span class="text-[var(--color-schematic-primary)]">05.</span> Featured Projects
 		</h2>
 
 		<div class="grid grid-cols-1 lg:grid-cols-2 gap-8">

@@ -796,6 +796,14 @@ update_ram_2:
             const module = await import("../../../wasm/pkg/wasm.js");
             EmulatorConstructor = module.Emulator;
             initEmulator();
+
+            // The image-load race may have already flipped isRunning to true
+            // and let loop() bail out before the emulator existed. Resume it now.
+            if (isRunning && emulator) {
+                lastTime = performance.now();
+                accumulator = 0;
+                loop();
+            }
         } catch (e) {
             console.error("Failed to load WASM module:", e);
         }

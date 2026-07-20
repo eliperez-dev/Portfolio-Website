@@ -52,23 +52,23 @@
             
             <div class="space-y-6 text-zinc-400 leading-relaxed text-lg">
                 <p>
-                    I am a <span class="text-[var(--color-schematic-primary)]">Systems Software Engineer</span> driven by an obsession with understanding how things work—down to the <span class="text-white">bare metal</span>. My journey didn't begin in a bootcamp; it began in <span class="text-[var(--color-schematic-primary)]">Minecraft</span>, where I manually routed clock signals and debugged race conditions with redstone before I ever wrote a line of code.
+                    I am a <span class="text-[var(--color-schematic-primary)]">Software Engineer at Northwood Space</span>, where I build <span class="text-white">safety-critical, low-latency systems</span> for ground station infrastructure, from high-fidelity hardware simulators to the orchestration software that brings sites online. My obsession with understanding how things work down to the <span class="text-white">bare metal</span> didn't start in a bootcamp; it started in <span class="text-[var(--color-schematic-primary)]">Minecraft</span>, where I manually routed clock signals and debugged race conditions with redstone before I ever wrote a line of code.
                 </p>
 
                 <p>
-                    That curiosity evolved into <strong class="text-[var(--color-schematic-primary)]">Electron</strong>, a <span class="text-white">4-stage pipelined RISC CPU</span> I designed from first principles. Refusing to stop at simulation, I built a complete ecosystem in <span class="text-white">Rust</span>—including an assembler that performs <span class="text-white">static analysis</span> to resolve data hazards—to validate my architecture against real-world constraints.
+                    That curiosity evolved into <strong class="text-[var(--color-schematic-primary)]">Electron</strong>, a <span class="text-white">4-stage pipelined RISC CPU</span> I designed from first principles. Refusing to stop at simulation, I built a complete ecosystem in <span class="text-white">Rust</span>, including an assembler that performs <span class="text-white">static analysis</span> to resolve data hazards, to validate my architecture against real-world constraints.
                 </p>
 
                 <p>
-                    Professionally, I thrive in high-stakes environments. During an onsite engineering sprint for a <span class="text-[var(--color-schematic-primary)]">nuclear energy startup</span>, I manually calculated byte offsets to reverse-engineer <span class="text-white">proprietary PLC protocols</span>. In under <span class="text-white">9 hours</span>, I architected a fault-tolerant telemetry system in <span class="text-white">Async Rust</span> to interface with <span class="text-white">neutron flux detectors</span> at <span class="text-white">sub-10ms latency</span>.
+                    During an onsite engineering sprint for a <span class="text-[var(--color-schematic-primary)]">nuclear energy startup</span>, I manually calculated byte offsets to reverse-engineer <span class="text-white">proprietary PLC protocols</span>. In under <span class="text-white">9 hours</span>, I architected a fault-tolerant telemetry system in <span class="text-white">Async Rust</span> to interface with <span class="text-white">neutron flux detectors</span> at <span class="text-white">sub-10ms latency</span>.
                 </p>
 
                 <p>
-                    I believe rigorous engineering should drive social change. As <span class="text-[var(--color-schematic-primary)]">Lead Software Engineer & Founder</span>, I architected <span class="text-[var(--color-schematic-primary)]">"Until Every Cage is Empty"</span>. I engineered a geospatial platform serving <span class="text-white">56,000+ records</span> in a highly optimized <span class="text-white">2.7MB payload</span>. The project has scaled to <span class="text-white">3,000+ monthly users</span> and secured a <span class="text-white">Seed Grant</span> from <span class="text-[var(--color-schematic-primary)]">The Pollination Project</span>.
+                    On the side, I lead <span class="text-[var(--color-schematic-primary)]">"Until Every Cage is Empty"</span>, an open-source geospatial platform serving <span class="text-white">56,000+ records</span> in a highly optimized <span class="text-white">2.7MB payload</span>. It has scaled to <span class="text-white">3,000+ monthly users</span> and secured a <span class="text-white">Seed Grant</span> from <span class="text-[var(--color-schematic-primary)]">The Pollination Project</span>.
                 </p>
 
                 <p>
-                    Beyond my startup work, I serve as the <span class="text-[var(--color-schematic-primary)]">Technical Lead</span> for <span class="text-[var(--color-schematic-primary)]">IEEE Embedded Systems</span>. In this role, I architect firmware for <span class="text-white">autonomous aerial robotics</span>, applying my systems engineering knowledge to solve real-time flight control challenges.
+                    That range (hand-wiring CPUs, reverse-engineering industrial protocols, shipping systems people depend on) is what led me to Northwood. Today I get to apply the same rigor to <span class="text-white">real infrastructure</span>: building the simulators and orchestration systems that keep our ground network reliable.
                 </p>
             </div>
         </div>

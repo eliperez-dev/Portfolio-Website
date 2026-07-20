@@ -45,13 +45,13 @@
 				</div>
 
 				<div class="flex gap-3 shrink-0">
-					{#if project.links.live}
+					{#if data.project.links.live}
 						<a href={data.project.links.live} target="_blank" rel="noopener noreferrer" 
 						   class="px-5 py-2.5 bg-[var(--color-schematic-primary)] text-black hover:bg-white transition-colors font-mono text-xs font-bold uppercase tracking-wider">
 							Open Deployment
 						</a>
 					{/if}
-					{#if project.links.github}
+					{#if data.project.links.github}
 						<a href={data.project.links.github} target="_blank" rel="noopener noreferrer"
 						   class="px-5 py-2.5 border border-zinc-700 text-zinc-300 hover:border-white hover:text-white transition-colors font-mono text-xs font-bold uppercase tracking-wider">
 							Source Code
@@ -61,19 +61,19 @@
 			</div>
 		</header>
 
-		{#if project.links.embed}
+		{#if data.project.links.embed}
 			<section class="mb-16">
 				{@render sectionHeader(1, "Live Demo")}
 				<div class="border-2 border-zinc-700 bg-zinc-950 overflow-hidden" style="aspect-ratio: 16/9; width: 100%;">
 					<iframe
 						src={data.project.links.embed}
-						title="{data.project.title} — live demo"
+						title="{data.project.title}: live demo"
 						class="w-full h-full border-0"
 						allow="fullscreen"
 					></iframe>
 				</div>
 				<p class="text-zinc-600 font-mono text-xs mt-3">
-					Click inside the frame to capture input. Controls: Arrow keys — pitch/roll &nbsp;|&nbsp; A/D — rudder &nbsp;|&nbsp; =/- — throttle &nbsp;|&nbsp; I — engine starter &nbsp;|&nbsp; F3 — debug panel &nbsp;|&nbsp; F — camera
+					Click inside the frame to capture input. Controls: Arrow keys: pitch/roll &nbsp;|&nbsp; A/D: rudder &nbsp;|&nbsp; =/-: throttle &nbsp;|&nbsp; I: engine starter &nbsp;|&nbsp; F3: debug panel &nbsp;|&nbsp; F: camera
 				</p>
 			</section>
 		{/if}
@@ -85,15 +85,15 @@
 				<section>
 					{@render sectionHeader(n(1), "System Overview")}
 					<div class="text-zinc-300 leading-7 text-base md:text-lg font-light">
-						<p>{data.project.overview || project.description}</p>
+						<p>{data.project.overview || data.project.description}</p>
 					</div>
 				</section>
 
-				{#if project.challenges}
+				{#if data.project.challenges}
 					<section>
 						{@render sectionHeader(n(2), "Engineering Challenges")}
 						<div class="grid md:grid-cols-2 gap-4">
-							{#each project.challenges as challenge, i}
+							{#each data.project.challenges as challenge, i}
 								<div class="bg-zinc-900/50 border border-zinc-800 p-5 hover:border-[var(--color-schematic-primary)] transition-colors group">
 									<span class="text-[10px] font-mono text-zinc-600 group-hover:text-[var(--color-schematic-primary)] block mb-3 uppercase tracking-widest">
 										Obstacle_0{i + 1}
@@ -105,11 +105,11 @@
 					</section>
 				{/if}
 
-				{#if project.outcomes}
+				{#if data.project.outcomes}
 					<section>
 						{@render sectionHeader(n(3), "System Outcomes")}
 						<ul class="space-y-3">
-							{#each project.outcomes as outcome}
+							{#each data.project.outcomes as outcome}
 								<li class="flex items-start gap-4 text-zinc-300 text-base">
 									<span class="text-[var(--color-schematic-primary)] mt-2 text-[10px]">▶</span>
 									<span>{outcome}</span>
@@ -119,7 +119,7 @@
 					</section>
 				{/if}
 
-				{#if project.gallery}
+				{#if data.project.gallery}
 					<section>
 						{@render sectionHeader(n(4), "Visual Records")}
 						<div class="border border-zinc-800 bg-zinc-900/30 p-2">
@@ -138,7 +138,7 @@
 						</h3>
 					</div>
 					<div class="p-5 flex flex-wrap gap-2">
-						{#each project.technologies as tech}
+						{#each data.project.technologies as tech}
 							<span class="px-2.5 py-1 bg-zinc-950 text-zinc-400 text-xs font-mono border border-zinc-800 hover:border-zinc-600 cursor-default transition-colors">
 								{tech}
 							</span>
@@ -153,7 +153,7 @@
 						</h3>
 					</div>
 					<ul class="divide-y-2 divide-zinc-700">
-						{#each project.features as feature}
+						{#each data.project.features as feature}
 							<li class="p-4 text-sm text-zinc-400 font-mono hover:text-zinc-200 transition-colors flex gap-3">
 								<span class="text-zinc-700 select-none">></span>
 								{feature}

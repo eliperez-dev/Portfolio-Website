@@ -37,14 +37,14 @@
 				<div class="h-1 w-20 bg-[var(--color-schematic-primary)] mb-6"></div>
 				
 				<p class="text-2xl text-zinc-300 font-medium font-sans mb-2">
-					Systems Software Engineer <span class="text-[var(--color-schematic-primary)]">•</span> Rust <span class="text-[var(--color-schematic-primary)]">•</span> Embedded
+					Software Engineer @ Northwood Space <span class="text-[var(--color-schematic-primary)]">•</span> Rust <span class="text-[var(--color-schematic-primary)]">•</span> Safety-Critical Systems
 				</p>
 			</div>
-			
+
 			<div class="space-y-1 font-mono text-sm text-zinc-500 border-l-2 border-zinc-800 pl-4 animate-on-scroll delay-100" class:viewport-enter={showDetails}>
 				<div class="flex items-center gap-3">
-					<span class="text-[var(--color-schematic-primary)]">LAST_ROLE</span>
-					<span>Lead Software Engineer & Founder</span>
+					<span class="text-[var(--color-schematic-primary)]">ROLE</span>
+					<span>Software Engineer, Northwood Space</span>
 				</div>
 				<div class="flex items-center gap-3">
 					<span class="text-[var(--color-schematic-primary)]">EDUCATION</span>
@@ -52,27 +52,17 @@
 				</div>
 				<div class="flex items-center gap-3">
 					<span class="text-[var(--color-schematic-primary)]">LOCATION</span>
-					<span>San Diego, CA (Open to Relocate)</span>
+					<span>Los Angeles Metropolitan Area</span>
 				</div>
-				<div class="flex items-center gap-3">
-					<span class="text-[var(--color-schematic-primary)]">STATUS</span>
-					<span class="flex items-center gap-2">
-						Available for immediate full-time employment
-					</span>
-				</div>
-
 			</div>
-			
+
 			<p class="text-lg text-zinc-400 leading-relaxed font-sans max-w-lg animate-on-scroll delay-200" class:viewport-enter={showDetails}>
-				I engineer high-performance systems in Rust. From designing custom CPU architectures and bare-metal firmware to scaling geospatial platforms for thousands of users.
+				I build safety-critical, low-latency software for ground station infrastructure, from high-fidelity hardware simulators to the orchestration systems that bring sites online. Off the clock: custom CPU architectures and bare-metal firmware.
 			</p>
 
 			<div class="flex flex-wrap gap-4 pt-4 animate-on-scroll delay-300" class:viewport-enter={showDetails}>
 				<a href="#projects" class="px-8 py-3 bg-[var(--color-schematic-primary)] text-black font-mono font-bold uppercase tracking-wider hover:bg-white transition-all transform hover:scale-105">
 					View Projects
-				</a>
-				<a href="/PerezEli_Resume_2025.pdf" download="PerezEli_Resume_2025.pdf" class="px-8 py-3 border border-zinc-700 text-white font-mono font-bold uppercase tracking-wider hover:border-[var(--color-schematic-primary)] hover:text-[var(--color-schematic-primary)] transition-colors">
-					Download Resume
 				</a>
 				<a href="#contact" class="px-8 py-3 border border-zinc-700 text-white font-mono font-bold uppercase tracking-wider hover:border-[var(--color-schematic-primary)] hover:text-[var(--color-schematic-primary)] transition-colors">
 					Contact Me

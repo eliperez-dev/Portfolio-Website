@@ -118,96 +118,36 @@ export const projects: Project[] = [
         }
     },
     {
-        id: 4,
-        slug: "portable-weather-station",
-        title: "Portable Weather Station",
-        subtitle: "Full-Stack IoT Telemetry Platform",
-        description: "A fault-tolerant IoT node engineered in Embedded Rust (no_std) using the Embassy async runtime. It visualizes high-frequency telemetry on a real-time dashboard.",
-        technologies: ["Embedded Rust (Embassy)", "ESP32", "Python", "Flask", "SQLite"],
-        features: [
-            "Fault-tolerant IoT node using Embassy async runtime",
-            "Deep sleep implementation for power efficiency",
-            "Python Flask API with SQLite for high-frequency telemetry"
-        ],
-        links: {
-            github: "https://github.com/eliperez-dev/Portable-Weather-Station"
-        },
-        overview: "Engineered a fault-tolerant IoT node in Embedded Rust (no std) using the Embassy async runtime. The system implements deep sleep for power efficiency and watchdog timers for system resilience, connecting to a Python backend.",
-        challenges: [
-            "Implementing deep sleep and watchdog timers for maximum system resilience in a `no_std` environment",
-            "Developing a Python Flask API to ingest high-frequency telemetry without data loss",
-            "Visualizing live and historical sensor trends on a real-time dashboard"
-        ],
-        outcomes: [
-            "Achieved reliable persistence of high-frequency environmental data via the custom API",
-            "Created a scalable architecture capable of handling real-time IoT communication streams",
-            "Successfully deployed a system using modern async embedded Rust patterns"
-        ],
-        gallery: {
-            path: "iot-dashboard",
-            images: ["timelapse.gif", "weather-station.jpeg", "dashboard.png"]
-        }
-    },
-    {
         id: 5,
         slug: "browser-flight-sim",
         title: "Browser Flight Simulator",
-        subtitle: "Physics-accurate Cessna 172 running at 60 Hz in WebAssembly",
-        description: "A research-grade aerodynamic flight simulator built in Rust with Bevy and Avian3D, compiled to WebAssembly. Features a surface-by-surface Cessna 172 flight model, procedurally generated infinite terrain, and a full day-night cycle — no install, no backend.",
-        technologies: ["Rust", "Bevy 0.18 (ECS)", "Avian3D", "WebAssembly", "Trunk", "bevy_egui", "Perlin Noise"],
+        subtitle: "Physics-accurate Cessna 172 with live multiplayer, running in WebAssembly",
+        description: "A research-grade aerodynamic flight simulator built in Rust with Bevy and Avian3D, compiled to WebAssembly. Features a per-surface Cessna 172 flight model, an infinite procedurally generated world, and a client-authoritative multiplayer backend running on Tokio and Axum.",
+        technologies: ["Rust", "Bevy 0.18 (ECS)", "Avian3D", "WebAssembly", "Tokio", "Axum", "bincode", "Trunk", "bevy_egui"],
         features: [
-            "Khan & Nahon 2015 aerodynamic model — wings, ailerons, elevator, rudder, flaps each computed independently",
-            "Procedural infinite world with biome climate system, LOD terrain streaming, and 28-chunk (~6 km) render distance",
-            "Deterministic airport grid with 5 classes, terrain flattening, runway lights, and ICAO-style identifiers",
-            "Live-tunable physics constants via egui debug panel — no recompile needed",
-            "Dual-camera pipeline rendering to a 640×360 texture upscaled with integer pixel scaling"
+            "Khan & Nahon 2015 aerodynamic model: ailerons, elevator, rudder, flaps, and body lift surfaces each computed independently",
+            "Live multiplayer over WebSocket with client-authoritative physics and a 150ms interpolation buffer to smooth remote aircraft through network jitter",
+            "One Tokio/Axum server process hosts multiple in-memory worlds at once, each addressed by a server ID, with idle worlds auto-reaped after 5 minutes",
+            "Infinite procedural terrain from layered Perlin noise, a temperature/humidity biome climate map, and 4-level LOD streaming",
+            "Deterministic world generation from a single seed means the server never transmits heightmap data, just the seed on join",
+            "Dual-camera pipeline rendering to a 640x360 texture upscaled with integer pixel scaling for a retro aesthetic"
         ],
         links: {
             github: "https://github.com/eliperez-dev/browser-flight-sim",
             embed: "/flight-sim/index.html"
         },
-        overview: "A full aerodynamic simulation of a Cessna 172, ported from an academic flight model (Khan & Nahon 2015) and running entirely in the browser via WebAssembly. Built with Bevy's ECS architecture, the simulator models each control surface independently, generates an infinite procedural world with biome-aware terrain and streamed LOD chunks, and runs physics at a fixed 60 Hz decoupled from the render framerate.",
+        overview: "A full aerodynamic simulation of a Cessna 172, ported from an academic flight model (Khan & Nahon 2015) and running entirely in the browser via WebAssembly, with live multiplayer. Built on Bevy's ECS architecture, the simulator models each control surface independently, generates an infinite procedural world with biome-aware terrain and streamed LOD chunks, and syncs players in real time through a Rust server built on Tokio and Axum.",
         challenges: [
-            "Implementing a surface-by-surface aerodynamic model with ground effect, servo lag, and a full engine state machine in a real-time ECS architecture",
-            "Streaming infinite procedural terrain on the WASM main thread without stalls — rate-limited chunk generation and async mesh baking on AsyncComputeTaskPool",
-            "Building a dual-camera pipeline that renders to a low-res texture and upscales with integer pixel scaling for a clean retro aesthetic, while keeping Bevy's renderer compatible with the browser canvas"
+            "Implementing a per-surface aerodynamic model with ground effect, servo lag, and a full engine state machine in a real-time ECS architecture",
+            "Designing a client-authoritative netcode model over WebSocket, since browsers can't open raw TCP/UDP sockets from WASM, and smoothing remote players through jitter with a delayed interpolation buffer instead of assuming fixed-interval delivery",
+            "Streaming infinite procedural terrain on the WASM main thread without stalls: rate-limited chunk generation and async mesh baking on AsyncComputeTaskPool",
+            "Multiplexing multiple concurrent game worlds in a single server process, with a lightweight directory service for server discovery and hosting"
         ],
         outcomes: [
-            "Achieved stable 60 Hz physics with smooth visual interpolation in a WASM environment",
-            "Delivered a self-contained ~95 MB static bundle requiring no backend or install",
-            "Built a live-tuning egui panel covering every physics constant, enabling rapid iteration without recompiling"
+            "Shipped a client-authoritative multiplayer system with sub-200ms perceived latency for remote aircraft on a public deployment",
+            "Built a Rust server (Tokio + Axum + WebSocket) that multiplexes many concurrent worlds in one process, keyed by server ID, with automatic idle-world cleanup",
+            "Kept the server nearly stateless by making world generation fully deterministic from a seed, eliminating heightmap network traffic entirely",
+            "Achieved stable fixed-timestep physics with smooth visual interpolation in a WASM environment"
         ]
-    },
-    {
-        id: 6,
-        slug: "portfolio",
-        title: "Portfolio Website",
-        subtitle: "Built with SvelteKit, TypeScript, and Rust WASM",
-        description: "A personal portfolio website designed to showcase my projects and skills. It features a modern, responsive design and integrates Rust WebAssembly for high-performance computing tasks directly in the browser.",
-        technologies: ["SvelteKit", "TypeScript", "Rust", "WebAssembly", "TailwindCSS"],
-        features: [
-            "Full-stack architecture with SvelteKit",
-            "Rust WASM integration for emulator component",
-            "Responsive design with TailwindCSS",
-            "Type-safe development with TypeScript"
-        ],
-        links: {
-            github: "https://github.com/eliperez-dev/Portfolio-Website/tree/v2"
-        },
-        overview: "This project serves as a comprehensive demonstration of my technical proficiency in Rust, TypeScript, and WebAssembly. It combines a modern SvelteKit frontend with high-performance systems programming concepts to create an interactive and performant user experience.",
-        challenges: [
-            "Seamlessly integrating Rust-generated WebAssembly modules into a TypeScript-based full-stack environment",
-            "Ensuring cross-platform compatibility and responsiveness while maintaining high performance",
-            "Architecting a clean, type-safe codebase that reflects professional software engineering standards"
-        ],
-        outcomes: [
-            "Successfully deployed a production-ready application that showcases proficiency in both systems and web programming",
-            "Created a centralized platform to display open-source leadership and technical case studies",
-            "Delivered a highly optimized user interface that loads instantly and scales across devices"
-        ],
-        gallery: {
-            path: "portfolio",
-            images: ["image.png"]
-        }
     },
 ];
