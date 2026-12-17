@@ -3,75 +3,71 @@
 	import CpuEmulator from '$lib/components/CpuEmulator.svelte';
 
 	let displayText = $state('');
-	let currentIndex = $state(0);
-    let showDetails = $state(false);
+	let showDetails = $state(false);
 	const fullText = "Hello, I'm Eli Perez";
 
 	onMount(() => {
-        // Trigger details fade-in slightly after start
-        setTimeout(() => {
-            showDetails = true;
-        }, 500);
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+			displayText = fullText;
+			showDetails = true;
+			return;
+		}
 
+		const reveal = setTimeout(() => (showDetails = true), 500);
+		let currentIndex = 0;
 		const interval = setInterval(() => {
-			if (currentIndex < fullText.length) {
-				displayText += fullText[currentIndex];
-				currentIndex++;
-			} else {
-				clearInterval(interval);
-			}
+			displayText = fullText.slice(0, ++currentIndex);
+			if (currentIndex === fullText.length) clearInterval(interval);
 		}, 100);
 
-		return () => clearInterval(interval);
+		return () => {
+			clearInterval(interval);
+			clearTimeout(reveal);
+		};
 	});
 </script>
 
 <section class="min-h-screen flex items-center pt-24 pb-12 relative overflow-hidden">
-	<div class="container mx-auto px-6 grid lg:grid-cols-12 gap-12 items-center z-10">
+	<div class="container mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center z-10">
 		<!-- Left Panel: Intro (5 Columns) -->
-		<div class="lg:col-span-5 flex flex-col gap-8">
+		<div class="lg:col-span-5 flex flex-col gap-6">
 			<div>
-				<h1 class="text-6xl font-bold text-white font-mono tracking-tight mb-4">
-					{displayText}<span class="animate-pulse text-[var(--color-schematic-primary)]">|</span>
+				<h1 class="relative text-[clamp(2.5rem,12vw,3.75rem)] leading-none max-w-[11ch] font-bold text-white font-mono tracking-tight mb-4">
+					<span class="opacity-0">{fullText}<span aria-hidden="true">|</span></span>
+					<span aria-hidden="true" class="absolute inset-0">{displayText}<span class="motion-safe:animate-pulse text-[var(--color-schematic-primary)]">|</span></span>
 				</h1>
 				<div class="h-1 w-20 bg-[var(--color-schematic-primary)] mb-6"></div>
-				
-				<p class="text-2xl text-zinc-300 font-medium font-sans mb-2">
-					Software Engineer @ Northwood Space <span class="text-[var(--color-schematic-primary)]">•</span> Rust <span class="text-[var(--color-schematic-primary)]">•</span> Safety-Critical Systems
+				<p class="text-xl sm:text-2xl text-zinc-300 font-medium font-sans">
+					Systems Software Engineer
 				</p>
 			</div>
 
-			<div class="space-y-1 font-mono text-sm text-zinc-500 border-l-2 border-zinc-800 pl-4 animate-on-scroll delay-100" class:viewport-enter={showDetails}>
-				<div class="flex items-center gap-3">
-					<span class="text-[var(--color-schematic-primary)]">ROLE</span>
-					<span>Software Engineer, Northwood Space</span>
-				</div>
-				<div class="flex items-center gap-3">
-					<span class="text-[var(--color-schematic-primary)]">EDUCATION</span>
-					<span>Southwestern College (CS)</span>
-				</div>
-				<div class="flex items-center gap-3">
-					<span class="text-[var(--color-schematic-primary)]">LOCATION</span>
-					<span>Los Angeles Metropolitan Area</span>
-				</div>
+			<div class="space-y-3 text-lg text-zinc-400 leading-relaxed font-sans max-w-lg animate-on-scroll delay-100" class:viewport-enter={showDetails}>
+				<p class="text-zinc-200">I build software that models, tests and operates physical systems.</p>
+				<p>At Northwood Space, I work on simulation, distributed control and automated verification for satellite ground infrastructure.</p>
 			</div>
 
-			<p class="text-lg text-zinc-400 leading-relaxed font-sans max-w-lg animate-on-scroll delay-200" class:viewport-enter={showDetails}>
-				I build safety-critical, low-latency software for ground station infrastructure, from high-fidelity hardware simulators to the orchestration systems that bring sites online. Off the clock: custom CPU architectures and bare-metal firmware.
-			</p>
+			<dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 font-mono text-[13px] xl:text-sm text-zinc-400 border-l-2 border-zinc-800 pl-4 animate-on-scroll delay-200" class:viewport-enter={showDetails}>
+				<dt class="text-[var(--color-schematic-primary)]">CURRENT</dt>
+				<dd>Software Engineer at Northwood Space</dd>
+				<dt class="text-[var(--color-schematic-primary)]">LOCATION</dt>
+				<dd>Los Angeles, California</dd>
+				<dt class="text-[var(--color-schematic-primary)]">FOCUS</dt>
+				<dd>Rust · Distributed systems · Simulation</dd>
+			</dl>
 
-			<div class="flex flex-wrap gap-4 pt-4 animate-on-scroll delay-300" class:viewport-enter={showDetails}>
-				<a href="#projects" class="px-8 py-3 bg-[var(--color-schematic-primary)] text-black font-mono font-bold uppercase tracking-wider hover:bg-white transition-all transform hover:scale-105">
-					View Projects
+			<div class="flex flex-col sm:flex-row sm:flex-wrap gap-3 pt-2 text-center text-sm font-mono font-bold uppercase tracking-wider animate-on-scroll delay-300" class:viewport-enter={showDetails}>
+				<a href="#experience" class="px-5 py-3 bg-[var(--color-schematic-primary)] text-black hover:bg-white transition-all motion-safe:hover:scale-105">
+					My Experience
 				</a>
-				<a href="#contact" class="px-8 py-3 border border-zinc-700 text-white font-mono font-bold uppercase tracking-wider hover:border-[var(--color-schematic-primary)] hover:text-[var(--color-schematic-primary)] transition-colors">
-					Contact Me
+				<a href="#projects" class="px-5 py-3 border border-zinc-700 text-white hover:border-[var(--color-schematic-primary)] hover:text-[var(--color-schematic-primary)] transition-colors">
+					Explore Projects
 				</a>
 			</div>
 		</div>
 
 		<!-- Right Panel: Emulator (7 Columns) -->
-		<div class="lg:col-span-7 w-full relative">
+		<figure class="lg:col-span-7 min-w-0 w-full relative">
             <!-- decorative "bracket" lines -->
             <div class="absolute -top-4 -left-4 w-8 h-8 border-t-2 border-l-2 border-zinc-800 hidden lg:block"></div>
             <div class="absolute -bottom-4 -right-4 w-8 h-8 border-b-2 border-r-2 border-zinc-800 hidden lg:block"></div>
@@ -83,10 +79,13 @@
                         <div class="w-3 h-3 rounded-full bg-yellow-500/20 border border-yellow-500"></div>
                         <div class="w-3 h-3 rounded-full bg-green-500/20 border border-green-500"></div>
                     </div>
-                    <div class="text-xs font-mono text-zinc-500">cpu-emulator.wasm</div>
+                    <div class="text-xs font-mono text-zinc-400">cpu-emulator.wasm</div>
                 </div>
 				<CpuEmulator />
 			</div>
-		</div>
+			<figcaption class="mt-4 text-sm text-zinc-400 leading-relaxed">
+				<span class="font-mono text-[var(--color-schematic-primary)]">Electron</span> is an 8-bit CPU I designed from scratch with redstone in Minecraft. My Rust emulator runs it here in your browser via WebAssembly.
+			</figcaption>
+		</figure>
 	</div>
 </section>

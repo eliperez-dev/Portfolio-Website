@@ -594,6 +594,8 @@ update_ram_2:
     let ctx: CanvasRenderingContext2D;
     let emulator: Emulator | null = null;
     let animationId: number;
+    let inView = false;
+    let panel: HTMLElement;
     let isRunning = $state(false);
     
     // UI State
@@ -607,7 +609,7 @@ update_ram_2:
     let showInputModal = $state(false);
     let inputValue = $state("");
     let inputRegIndex = $state(0);
-    let inputRef: HTMLInputElement;
+    let inputRef = $state<HTMLInputElement>();
 
     // Line Number Scrolling
     let textareaEl: HTMLTextAreaElement;
@@ -763,17 +765,34 @@ update_ram_2:
         }
     });
 
-    onMount(async () => {
+    onMount(() => {
+        let disposed = false;
+        // Preserve the user's run/pause choice and skip offscreen elapsed time.
+        const visibility = () => {
+            cancelAnimationFrame(animationId);
+            if (inView && !document.hidden && isRunning && isReady && emulator) {
+                lastTime = performance.now();
+                animationId = requestAnimationFrame(loop);
+            }
+        };
+        const observer = new IntersectionObserver(([entry]) => {
+            inView = entry.isIntersecting;
+            visibility();
+        });
+        panel = canvas.closest<HTMLElement>('figure') ?? canvas;
+        observer.observe(panel);
+        document.addEventListener('visibilitychange', visibility);
         onImg = new Image(); offImg = new Image();
         let loadCount = 0; let errorCount = 0;
         const checkStatus = () => {
             if (loadCount + errorCount === 2) {
                 useImages = errorCount === 0;
+                paintedPorts.fill(-1);
                 isReady = true;
                 draw();
 
-                isRunning = true; 
-                loop();
+                isRunning = true;
+                visibility();
             }
         };
         onImg.onload = () => { loadCount++; checkStatus(); };
@@ -781,8 +800,8 @@ update_ram_2:
         onImg.onerror = () => { errorCount++; checkStatus(); };
         offImg.onerror = () => { errorCount++; checkStatus(); };
 
-        onImg.src = "/on.png"; 
-        offImg.src = "/off.png";
+        onImg.src = "/on.webp";
+        offImg.src = "/off.webp";
 
         if (canvas) {
             ctx = canvas.getContext('2d')!;
@@ -792,23 +811,27 @@ update_ram_2:
             ctx.fillRect(0, 0, canvas.width, canvas.height);
         }
         
-        try {
-            const module = await import("../../../wasm/pkg/wasm.js");
+        void import("../../../wasm/pkg/wasm.js").then((module) => {
+            if (disposed) return;
             EmulatorConstructor = module.Emulator;
             initEmulator();
 
-            // The image-load race may have already flipped isRunning to true
-            // and let loop() bail out before the emulator existed. Resume it now.
-            if (isRunning && emulator) {
-                lastTime = performance.now();
-                accumulator = 0;
-                loop();
-            }
-        } catch (e) {
+            // Both async completions share one animation scheduler.
+            accumulator = 0;
+            visibility();
+        }).catch((e) => {
             console.error("Failed to load WASM module:", e);
-        }
+        });
 
-        return () => cancelAnimationFrame(animationId);
+        return () => {
+            disposed = true;
+            observer.disconnect();
+            document.removeEventListener('visibilitychange', visibility);
+            onImg.onload = offImg.onload = onImg.onerror = offImg.onerror = null;
+            cancelAnimationFrame(animationId);
+            emulator?.free();
+            emulator = null;
+        };
     });
 
     function handleScroll() {
@@ -835,6 +858,7 @@ update_ram_2:
 
     function initEmulator() {
         if (!EmulatorConstructor) return;
+        emulator?.free();
         emulator = new EmulatorConstructor(code);
         updateDiagnostics();
         updateStats();
@@ -970,7 +994,7 @@ update_ram_2:
     }
 
     function loop(timestamp: number = performance.now()) {
-        if (!isRunning) return;
+        if (!isRunning || !inView || document.hidden) return;
         
         const deltaTime = timestamp - lastTime;
         lastTime = timestamp;
@@ -1149,24 +1173,25 @@ update_ram_2:
         return s;
     }
 
+    // updateStats already reads the WASM state. The canvas retains pixels
+    // between frames, so only repaint lights whose output bit changed.
+    const paintedPorts = new Int16Array(8).fill(-1);
     function draw() {
         if (!ctx || !emulator) return;
-        
-        ctx.fillStyle = '#000000';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        
-        const state = emulator.get_state();
-        const portsOut = state.ports;
 
         const gridSizeX = 8; const gridSizeY = 8;
         const cellW = canvas.width / gridSizeX;
         const cellH = canvas.height / gridSizeY;
 
         for (let port = 0; port < gridSizeY; port++) {
-            const val = portsOut[port];
+            const val = ports[port];
+            const changed = paintedPorts[port] ^ val;
+            if (!changed) continue;
+            paintedPorts[port] = val;
             
             for (let bitIndex = 0; bitIndex < gridSizeX; bitIndex++) {
                 const bitShift = 7 - bitIndex;
+                if (!(changed & (1 << bitShift))) continue;
                 const bitVal = (val >> bitShift) & 1;
                 const isOn = bitVal === 1;
                 
@@ -1174,6 +1199,8 @@ update_ram_2:
                 const y = port * cellH;
 
                 if (useImages) {
+                    ctx.fillStyle = '#000';
+                    ctx.fillRect(x, y, cellW, cellH);
                     ctx.drawImage(isOn ? onImg : offImg, x, y, cellW, cellH);
                 } else {
                     ctx.fillStyle = isOn ? '#ef4444' : '#3f3f46';
@@ -1567,8 +1594,8 @@ update_ram_2:
                 >
                     {#each lineMap as addr, i}
                         <div 
-                            class:text-zinc-200={pc === addr && addr !== ""} 
-                            class:text-[var(--color-schematic-primary)]={execAddr === addr && addr !== ""}
+                            class:text-zinc-200={pc === addr}
+                            class:text-[var(--color-schematic-primary)]={execAddr === addr}
                             class:font-bold={execAddr === addr}
                             class:text-red-500={compilationErrors.some(e => e.line === i + 1)}
                             class:bg-red-900={compilationErrors.some(e => e.line === i + 1)}

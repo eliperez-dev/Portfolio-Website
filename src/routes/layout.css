@@ -13,6 +13,10 @@
 }
 
 @layer base {
+  html {
+    scroll-padding-top: 5rem;
+  }
+
   body {
     background-color: var(--color-schematic-bg);
     color: #e4e4e7;

@@ -1,0 +1,2 @@
+# Keep the generated module byte-identical to its integrity hash in index.html.
+static/flight-sim/*.js text eol=lf

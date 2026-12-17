@@ -1,9 +1,10 @@
-<script>
+<script lang="ts">
 	import { onMount } from 'svelte';
-	import profileImage from '$lib/assets/pfp.jpeg';
+	import profileImage from '$lib/assets/pfp.webp';
+	import { viewport } from '$lib/actions';
 
-	let imgElement;
-	let grayscaleVal = 100;
+	let imgElement: HTMLImageElement;
+	let grayscaleVal = $state(100);
 
 	function updateGrayscale() {
 		if (!imgElement) return;
@@ -21,9 +22,20 @@
 	}
 
 	onMount(() => {
+		let frame = 0;
+		let nearby = false;
 		const handleScroll = () => {
-			requestAnimationFrame(updateGrayscale);
+			if (frame || !nearby) return;
+			frame = requestAnimationFrame(() => {
+				frame = 0;
+				updateGrayscale();
+			});
 		};
+		const observer = new IntersectionObserver(([entry]) => {
+			nearby = entry.isIntersecting;
+			handleScroll();
+		});
+		observer.observe(imgElement);
 
 		window.addEventListener('scroll', handleScroll);
 		window.addEventListener('resize', handleScroll);
@@ -32,12 +44,13 @@
 		updateGrayscale();
 
 		return () => {
+			observer.disconnect();
+			cancelAnimationFrame(frame);
 			window.removeEventListener('scroll', handleScroll);
 			window.removeEventListener('resize', handleScroll);
 		};
 	});
 
-    import { viewport } from '$lib/actions';
 </script>
 
 <section id="about" class="py-10 relative">
@@ -52,23 +65,19 @@
             
             <div class="space-y-6 text-zinc-400 leading-relaxed text-lg">
                 <p>
-                    I am a <span class="text-[var(--color-schematic-primary)]">Software Engineer at Northwood Space</span>, where I build <span class="text-white">safety-critical, low-latency systems</span> for ground station infrastructure, from high-fidelity hardware simulators to the orchestration software that brings sites online. My obsession with understanding how things work down to the <span class="text-white">bare metal</span> didn't start in a bootcamp; it started in <span class="text-[var(--color-schematic-primary)]">Minecraft</span>, where I manually routed clock signals and debugged race conditions with redstone before I ever wrote a line of code.
+                    I joined <span class="text-[var(--color-schematic-primary)]">Northwood Space</span> as an intern to simulate hardware. Within a few months, I was maintaining software that operators use to monitor equipment and respond to faults. Today I work with hardware engineers and operators to design the services that run our ground stations.
                 </p>
 
                 <p>
-                    That curiosity evolved into <strong class="text-[var(--color-schematic-primary)]">Electron</strong>, a <span class="text-white">4-stage pipelined RISC CPU</span> I designed from first principles. Refusing to stop at simulation, I built a complete ecosystem in <span class="text-white">Rust</span>, including an assembler that performs <span class="text-white">static analysis</span> to resolve data hazards, to validate my architecture against real-world constraints.
+                    My favorite problems cross disciplines. I taught myself the fundamentals of <span class="text-white">digital signal processing</span> because I wanted to follow a radio signal all the way from an antenna to the bytes an application receives. Knowing what happens along that path helps me decide where to start looking when something goes wrong.
                 </p>
 
                 <p>
-                    During an onsite engineering sprint for a <span class="text-[var(--color-schematic-primary)]">nuclear energy startup</span>, I manually calculated byte offsets to reverse-engineer <span class="text-white">proprietary PLC protocols</span>. In under <span class="text-white">9 hours</span>, I architected a fault-tolerant telemetry system in <span class="text-white">Async Rust</span> to interface with <span class="text-white">neutron flux detectors</span> at <span class="text-white">sub-10ms latency</span>.
+                    Maintaining software has changed how I write it. I spend more time asking which bits of state I can remove and how another engineer will trace a failure. I want the next person on the problem to have a short path from symptom to cause.
                 </p>
 
                 <p>
-                    On the side, I lead <span class="text-[var(--color-schematic-primary)]">"Until Every Cage is Empty"</span>, an open-source geospatial platform serving <span class="text-white">56,000+ records</span> in a highly optimized <span class="text-white">2.7MB payload</span>. It has scaled to <span class="text-white">3,000+ monthly users</span> and secured a <span class="text-white">Seed Grant</span> from <span class="text-[var(--color-schematic-primary)]">The Pollination Project</span>.
-                </p>
-
-                <p>
-                    That range (hand-wiring CPUs, reverse-engineering industrial protocols, shipping systems people depend on) is what led me to Northwood. Today I get to apply the same rigor to <span class="text-white">real infrastructure</span>: building the simulators and orchestration systems that keep our ground network reliable.
+                    One of my first tools for building computers was a <span class="text-white">PlayStation controller</span>. I used it to wire up <span class="text-[var(--color-schematic-primary)]">Electron</span> gate by gate in Minecraft. Outside work, I still like building things to figure out how they work, from CPU emulators to flight simulators.
                 </p>
             </div>
         </div>
@@ -77,29 +86,13 @@
             <div class="relative group max-w-sm mx-auto lg:max-w-s lg:ml-auto">
                 <div class="absolute inset-0 border-2 border-[var(--color-schematic-primary)] translate-x-4 translate-y-4 rounded-sm transition-transform group-hover:translate-x-2 group-hover:translate-y-2"></div>
                 <div class="relative rounded-sm overflow-hidden bg-zinc-800 border border-zinc-700">
-                    <img bind:this={imgElement} src={profileImage} alt="Eli Perez" class="w-full h-auto" style="filter: grayscale({grayscaleVal}%);" />
+                    <img bind:this={imgElement} src={profileImage} alt="Eli Perez" decoding="async" loading="lazy" class="w-full h-auto" style="filter: grayscale({grayscaleVal}%);" />
                     <div class="absolute inset-0 bg-[var(--color-schematic-primary)]/10 pointer-events-none mix-blend-multiply"></div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="mt-16 grid grid-cols-2 lg:grid-cols-3 gap-4 max-w-4xl mx-auto">
-        {#each [
-            { label: 'Data Points Served', value: '54.5K+' },
-            { label: 'Monthly Users', value: '3K+' },
-            { label: 'People Reached', value: '100K+' },
-        ] as stat, i}
-            <div 
-                class="bg-zinc-900/50 border border-zinc-800 p-4 text-center hover:border-[var(--color-schematic-primary)]/50 transition-colors {i === 2 ? 'col-span-2 lg:col-span-1' : ''} animate-on-scroll"
-                style="transition-delay: {i * 100 + 200}ms"
-                use:viewport
-            >
-                <div class="text-2xl font-bold text-white font-mono mb-1">{stat.value}</div>
-                <div class="text-xs text-zinc-500 uppercase tracking-wider font-mono">{stat.label}</div>
-            </div>
-        {/each}
-    </div>
 
 
 </div>

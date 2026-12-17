@@ -5,6 +5,7 @@
     <title>Browser Flight Sim</title>
     <style>
         html, body {
+            background: #09090b;
             margin: 0;
             padding: 0;
             width: 100%;
@@ -20,8 +21,8 @@
     <!-- Trunk links your Rust project here -->
     
 <script type="module">
-import init, * as bindings from '/flight-sim/browser-flight-sim-49a58b66f0f0cdad.js';
-const wasm = await init({ module_or_path: '/flight-sim/browser-flight-sim-49a58b66f0f0cdad_bg.wasm' });
+import init, * as bindings from '/flight-sim/browser-flight-sim-2e30b0e27a267459.js';
+const wasm = await init({ module_or_path: '/flight-sim/browser-flight-sim-d0276ce1a8a696b4_bg.wasm' });
 
 
 window.wasmBindings = bindings;
@@ -31,8 +32,37 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
 
 </script>
     
-<link rel="modulepreload" href="/flight-sim/browser-flight-sim-49a58b66f0f0cdad.js" crossorigin="anonymous" integrity="sha384-Nyi4XyVpNfHqqdrG8OJuMpV0js0EnVkUBm/AFBMxN0IaL6vKhz7Ztm5W+OtNEu1c"><link rel="preload" href="/flight-sim/browser-flight-sim-49a58b66f0f0cdad_bg.wasm" crossorigin="anonymous" integrity="sha384-vxHtZg0kH93g6NWKMB9/Eb9aYnROT1bsmKLJjstXP4jG5Z+kFdybQsJCVJuIH6Xe" as="fetch" type="application/wasm"></head>
+<link rel="modulepreload" href="/flight-sim/browser-flight-sim-2e30b0e27a267459.js" crossorigin="anonymous" integrity="sha384-0dcLRJu7zsjXQF2sbnYtU+uP1kLyTc6AnNoqdfiukG0RXOX+R+/ZD6u9V256v1Ds"><link rel="preload" href="/flight-sim/browser-flight-sim-d0276ce1a8a696b4_bg.wasm" crossorigin="anonymous" integrity="sha384-LwxkBaMq9ddJ/wdhGzIzgiTvBZUKF7zctf2jU4a9JzZTl0vZ7s4NcfWX/1+27rMW" as="fetch" type="application/wasm"></head>
 <body>
-    <!-- Bevy attaches its canvas automatically -->
+    <!-- Inline status is available before the module downloads. Keep the
+         portfolio lightweight until a visitor explicitly launches a flight. -->
+    <div id="boot" role="status" style="position:fixed;inset:0;z-index:1;display:grid;place-items:center;background:#09090b;color:#a1a1aa;font:14px monospace">
+        Loading flight simulator…
+    </div>
+    <script>
+        const boot = document.getElementById('boot');
+        const failed = () => {
+            boot.textContent = 'Couldn’t start the simulator. Check WebGL 2 and reload.';
+            boot.dataset.failed = 'true';
+        };
+        window.addEventListener('unhandledrejection', failed, { once: true });
+        window.addEventListener('error', failed, { once: true });
+        window.addEventListener('TrunkApplicationStarted', () => {
+            if (boot.dataset.failed) return;
+            boot.textContent = 'Preparing graphics and terrain…';
+            let frames = 0;
+            function ready() {
+                if (boot.dataset.failed) return;
+                if (!document.querySelector('canvas') || ++frames < 5) {
+                    requestAnimationFrame(ready);
+                    return;
+                }
+                boot.remove();
+                window.removeEventListener('unhandledrejection', failed);
+                window.removeEventListener('error', failed);
+            }
+            requestAnimationFrame(ready);
+        }, { once: true });
+    </script>
 </body>
 </html>

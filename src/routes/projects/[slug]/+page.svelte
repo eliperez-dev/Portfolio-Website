@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { PageData } from './$types';
+	import FlightPlayer from '$lib/components/FlightPlayer.svelte';
 	import Gallery from '$lib/components/Gallery.svelte';
 
 	let { data }: { data: PageData } = $props();
@@ -7,10 +8,11 @@
 </script>
 
 <svelte:head>
-	<title>{data.project.title} | Case Study</title>
+	<title>{data.project.title} | Eli Perez</title>
+	<meta name="description" content={data.project.description} />
 </svelte:head>
 
-{#snippet sectionHeader(num, title)}
+{#snippet sectionHeader(num: number, title: string)}
 	<h2 class="text-xl font-bold font-mono text-white mb-6 flex items-center gap-3 border-b-2 border-zinc-700 pb-4">
 		<span class="text-[var(--color-schematic-primary)] text-sm">0{num}.</span>
 		{title}
@@ -29,10 +31,10 @@
 		<header class="mb-16 border-b-2 border-zinc-700 pb-12">
 			<div class="flex flex-col md:flex-row gap-8 justify-between items-start md:items-end">
 				<div class="max-w-3xl">
-					<div class="flex items-center gap-3 text-[var(--color-schematic-primary)] font-mono text-xs mb-4">
+					<div class="flex flex-wrap items-center gap-3 text-[var(--color-schematic-primary)] font-mono text-xs mb-4 uppercase">
 						<span class="px-2 py-0.5 border border-[var(--color-schematic-primary)] bg-[var(--color-schematic-primary)]/10">ID: {data.project.id}</span>
 						<span class="text-zinc-600">//</span>
-						<span>STATUS: COMPLETED</span>
+						<span>{data.project.category}</span>
 					</div>
 					
 					<h1 class="text-3xl md:text-5xl font-bold font-mono text-white mb-4 tracking-tight">
@@ -44,11 +46,11 @@
 					</p>
 				</div>
 
-				<div class="flex gap-3 shrink-0">
+				<div class="flex flex-wrap gap-3 shrink-0 max-w-full empty:hidden">
 					{#if data.project.links.live}
 						<a href={data.project.links.live} target="_blank" rel="noopener noreferrer" 
 						   class="px-5 py-2.5 bg-[var(--color-schematic-primary)] text-black hover:bg-white transition-colors font-mono text-xs font-bold uppercase tracking-wider">
-							Open Deployment
+							Open map
 						</a>
 					{/if}
 					{#if data.project.links.github}
@@ -64,17 +66,7 @@
 		{#if data.project.links.embed}
 			<section class="mb-16">
 				{@render sectionHeader(1, "Live Demo")}
-				<div class="border-2 border-zinc-700 bg-zinc-950 overflow-hidden" style="aspect-ratio: 16/9; width: 100%;">
-					<iframe
-						src={data.project.links.embed}
-						title="{data.project.title}: live demo"
-						class="w-full h-full border-0"
-						allow="fullscreen"
-					></iframe>
-				</div>
-				<p class="text-zinc-600 font-mono text-xs mt-3">
-					Click inside the frame to capture input. Controls: Arrow keys: pitch/roll &nbsp;|&nbsp; A/D: rudder &nbsp;|&nbsp; =/-: throttle &nbsp;|&nbsp; I: engine starter &nbsp;|&nbsp; F3: debug panel &nbsp;|&nbsp; F: camera
-				</p>
+				<FlightPlayer />
 			</section>
 		{/if}
 
@@ -85,39 +77,33 @@
 				<section>
 					{@render sectionHeader(n(1), "System Overview")}
 					<div class="text-zinc-300 leading-7 text-base md:text-lg font-light">
-						<p>{data.project.overview || data.project.description}</p>
+						<p>{data.project.overview}</p>
 					</div>
 				</section>
 
-				{#if data.project.challenges}
-					<section>
-						{@render sectionHeader(n(2), "Engineering Challenges")}
-						<div class="grid md:grid-cols-2 gap-4">
-							{#each data.project.challenges as challenge, i}
-								<div class="bg-zinc-900/50 border border-zinc-800 p-5 hover:border-[var(--color-schematic-primary)] transition-colors group">
-									<span class="text-[10px] font-mono text-zinc-600 group-hover:text-[var(--color-schematic-primary)] block mb-3 uppercase tracking-widest">
-										Obstacle_0{i + 1}
-									</span>
-									<p class="text-zinc-300 text-sm leading-relaxed">{challenge}</p>
-								</div>
-							{/each}
-						</div>
-					</section>
-				{/if}
+				<section>
+					{@render sectionHeader(n(2), "Engineering Decisions")}
+					<div class="space-y-4">
+						{#each data.project.decisions as decision}
+							<div class="bg-zinc-900/50 border border-zinc-800 p-5 hover:border-[var(--color-schematic-primary)] transition-colors">
+								<h3 class="font-mono font-semibold text-[var(--color-schematic-primary)] mb-2">{decision.title}</h3>
+								<p class="text-zinc-300 leading-relaxed">{decision.detail}</p>
+							</div>
+						{/each}
+					</div>
+				</section>
 
-				{#if data.project.outcomes}
-					<section>
-						{@render sectionHeader(n(3), "System Outcomes")}
-						<ul class="space-y-3">
-							{#each data.project.outcomes as outcome}
-								<li class="flex items-start gap-4 text-zinc-300 text-base">
-									<span class="text-[var(--color-schematic-primary)] mt-2 text-[10px]">▶</span>
-									<span>{outcome}</span>
-								</li>
-							{/each}
-						</ul>
-					</section>
-				{/if}
+				<section>
+					{@render sectionHeader(n(3), "System Outcomes")}
+					<ul class="space-y-3">
+						{#each data.project.outcomes as outcome}
+							<li class="flex items-start gap-4 text-zinc-300 text-base">
+								<span class="text-[var(--color-schematic-primary)] mt-2 text-[10px]">▶</span>
+								<span>{outcome}</span>
+							</li>
+						{/each}
+					</ul>
+				</section>
 
 				{#if data.project.gallery}
 					<section>
@@ -155,7 +141,7 @@
 					<ul class="divide-y-2 divide-zinc-700">
 						{#each data.project.features as feature}
 							<li class="p-4 text-sm text-zinc-400 font-mono hover:text-zinc-200 transition-colors flex gap-3">
-								<span class="text-zinc-700 select-none">></span>
+								<span class="text-[var(--color-schematic-primary)] select-none">></span>
 								{feature}
 							</li>
 						{/each}

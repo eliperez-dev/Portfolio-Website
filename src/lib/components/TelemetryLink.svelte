@@ -1,139 +1,70 @@
 <script lang="ts">
-    import { onMount } from 'svelte';
+    import { viewport } from '$lib/actions';
 
-    let locationEnabled = $state(false);
-    let statusMessage = $state("Connecting...");
-    let iframeUrl = $state("https://untileverycage.org/?lat=38.02650&lng=-95.00781&zoom=3&country=all&state=all&layers=slaughter%2Cprocessing%2Clabs%2Cbreeders%2Cdealers%2Cexhibitors");
-    let isLocating = $state(false);
-    let timeString = $state("");
-    
-    // Telemetry State
-    let currentLat = $state(37.92650);
-    let currentLng = $state(-58.00781);
-    let currentZoom = $state(3);
-    
-    // Derived values for display
-    let displayLat = $state("38.0265° N");
-    let displayLng = $state("-65.0078° W");
-    let displayAlt = $state("450KM");
-    let displayScale = $state("10km");
+    const mapOrigin = 'https://untileverycage.org';
+    const defaultView = { lat: 38.0265, lng: -95.00781, zoom: 3 };
+    let map: HTMLIFrameElement;
+    let requested = $state(defaultView);
+    let center = $state(defaultView);
+    let locating = $state(false);
+    let notice = $state('');
 
-    onMount(() => {
-        const updateTime = () => {
-            const now = new Date();
-            timeString = now.toISOString().replace('T', ' ').split('.')[0] + " UTC";
-            
-            // Simulate micro-fluctuations in telemetry to make it look "live"
-            const jitter = (Math.random() - 0.5) * 0.001;
-            displayLat = (currentLat + jitter).toFixed(4) + "°";
-            displayLng = (currentLng + jitter).toFixed(4) + "°";
-        };
-        updateTime();
-        const timer = setInterval(updateTime, 100); // Faster updates for "live" feel
+    const mapUrl = $derived(
+        `${mapOrigin}/?` + new URLSearchParams({
+            lat: String(requested.lat),
+            lng: String(requested.lng),
+            zoom: String(requested.zoom),
+            country: 'all',
+            state: 'all',
+            layers: 'slaughter,processing,labs,breeders,dealers,exhibitors'
+        })
+    );
 
-        // Listener for cross-origin messages from untileverycage.org
-        const messageHandler = (event: MessageEvent) => {
-            // Check if the message is from our expected map source
-            // Note: In production, you should strictly check event.origin
-            // if (event.origin !== "https://untileverycage.org") return;
+    function updateCenter(event: MessageEvent) {
+        if (event.origin !== mapOrigin || event.source !== map?.contentWindow) return;
+        if (event.data?.type !== 'map-update') return;
 
-            if (event.data && event.data.type === 'map-update') {
-                const { lat, lng, zoom } = event.data;
-                
-                if (lat && lng) {
-                    currentLat = parseFloat(lat);
-                    currentLng = parseFloat(lng);
-                }
-                
-                if (zoom) {
-                    currentZoom = parseInt(zoom);
-                    // Update scale/altitude derived values
-                    const altKm = 40000 / Math.pow(2, currentZoom);
-                    displayAlt = altKm > 10 ? `${Math.round(altKm)}KM` : `${Math.round(altKm * 1000)}M`;
-                    
-                    const scaleKm = 10000 / Math.pow(2, currentZoom);
-                    displayScale = scaleKm > 1 ? `${Math.round(scaleKm)}km` : `${Math.round(scaleKm * 1000)}m`;
-                }
-            }
-        };
-        window.addEventListener('message', messageHandler);
+        const { lat, lng, zoom } = event.data;
+        if (
+            !Number.isFinite(lat) || Math.abs(lat) > 90 ||
+            !Number.isFinite(lng) || Math.abs(lng) > 180 ||
+            !Number.isFinite(zoom) || zoom < 0 || zoom > 24
+        ) return;
 
-        // Auto-start the uplink visually
-        const timeout = setTimeout(() => {
-            locationEnabled = true;
-            statusMessage = "Connection Established";
-        }, 1000);
-
-        return () => {
-            clearInterval(timer);
-            clearTimeout(timeout);
-            window.removeEventListener('message', messageHandler);
-        };
-    });
-
-    // Parse URL parameters to update state
-    function updateTelemetryFromUrl(url: string) {
-        try {
-            const urlObj = new URL(url);
-            const params = new URLSearchParams(urlObj.search);
-            
-            if (params.has('lat')) currentLat = parseFloat(params.get('lat') || "0");
-            if (params.has('lng')) currentLng = parseFloat(params.get('lng') || "0");
-            if (params.has('zoom')) {
-                currentZoom = parseInt(params.get('zoom') || "3");
-                
-                // Map zoom level to altitude and scale
-                // Zoom 3 = 450km, Zoom 18 = 1km (approximate inverse log scale)
-                const altKm = 40000 / Math.pow(2, currentZoom);
-                displayAlt = altKm > 10 ? `${Math.round(altKm)}KM` : `${Math.round(altKm * 1000)}M`;
-                
-                const scaleKm = 10000 / Math.pow(2, currentZoom);
-                displayScale = scaleKm > 1 ? `${Math.round(scaleKm)}km` : `${Math.round(scaleKm * 1000)}m`;
-            }
-        } catch (e) {
-            console.error("Failed to parse telemetry:", e);
-        }
+        // Panning updates the readout without reloading the embedded map.
+        center = { lat, lng, zoom };
     }
 
     function locateUser() {
-        if (isLocating) return;
-        isLocating = true;
-        statusMessage = "Locating...";
-
-        if ("geolocation" in navigator) {
-            navigator.geolocation.getCurrentPosition((position) => {
-                const { latitude, longitude } = position.coords;
-                
-                // Construct URL with query parameters
-                const params = new URLSearchParams({
-                    lat: latitude.toString(),
-                    lng: longitude.toString(),
-                    zoom: "10",
-                    country: "all",
-                    state: "all",
-                    layers: "slaughter,processing,labs,breeders,dealers,exhibitors"
-                });
-                
-                const newUrl = `https://untileverycage.org/?${params.toString()}`;
-                iframeUrl = newUrl;
-                updateTelemetryFromUrl(newUrl);
-                
-                statusMessage = "Location Found";
-                isLocating = false;
-            }, (error) => {
-                console.error("Geolocation error:", error);
-                statusMessage = "Location Unavailable";
-                isLocating = false;
-            });
-        } else {
-            statusMessage = "Geolocation Not Supported";
-            isLocating = false;
+        if (locating) return;
+        if (!navigator.geolocation) {
+            notice = 'Location is unavailable. Use the map search instead.';
+            return;
         }
-    }
 
-    import { viewport } from '$lib/actions';
+        locating = true;
+        notice = '';
+        navigator.geolocation.getCurrentPosition(
+            ({ coords }) => {
+                // City-scale zoom only needs approximate coordinates.
+                requested = {
+                    lat: Number(coords.latitude.toFixed(2)),
+                    lng: Number(coords.longitude.toFixed(2)),
+                    zoom: 10
+                };
+                center = requested;
+                locating = false;
+            },
+            () => {
+                notice = 'Couldn’t get your location. Use the map search instead.';
+                locating = false;
+            },
+            { timeout: 10000 }
+        );
+    }
 </script>
 
+<svelte:window onmessage={updateCenter} />
 
 <section id="telemetry" class="py-20 relative border-t border-zinc-800 overflow-hidden">
     <!-- Background grid decoration -->
@@ -141,96 +72,79 @@
 
     <div class="container mx-auto px-6 relative z-10">
         <h2 
-            class="text-3xl font-bold font-mono text-white flex items-center gap-4 mb-12 animate-on-scroll"
+            class="text-2xl sm:text-3xl font-bold font-mono text-white flex items-center gap-4 mb-12 animate-on-scroll"
             use:viewport
         >
-            <span class="text-[var(--color-schematic-primary)]">02.</span> Showcase: Until Every Cage Is Empty
+            <span class="text-[var(--color-schematic-primary)]">05.</span> Showcase: Until Every Cage Is Empty
         </h2>
 
-        <div class="grid lg:grid-cols-12 gap-8 items-start">
-            <!-- Left Panel: Controls/Status -->
-            <div 
-                class="lg:col-span-3 space-y-6 animate-on-scroll delay-100" 
-                use:viewport
-            >
-                <div class="border border-zinc-800 bg-zinc-900/80 p-6 backdrop-blur-sm">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div class="min-w-0 lg:col-span-3 space-y-6 animate-on-scroll delay-100" use:viewport>
+                <div class="border border-zinc-800 bg-zinc-900/80 p-4 sm:p-6 backdrop-blur-sm">
                     <h3 class="text-white font-mono font-bold mb-4 flex items-center gap-2">
-                        <div class="w-2 h-2 bg-[var(--color-schematic-primary)] animate-pulse rounded-full"></div>
-                        Live Data Feed
+                        <span class="w-2 h-2 bg-[var(--color-schematic-primary)] rounded-full"></span>
+                        Explore the map
                     </h3>
+                    <p class="font-mono text-sm text-zinc-300 leading-relaxed mb-5">
+                        I maintain this open-source map of animal agriculture and research facilities. I bring public records from different agencies into one searchable view.
+                    </p>
                     <div class="space-y-4 font-mono text-xs text-zinc-400">
-                        <div class="flex justify-between border-b border-zinc-800 pb-2">
-                            <span>Status</span>
-                            <span class={locationEnabled ? "text-green-400" : "text-yellow-400"}>
-                                {locationEnabled ? "Online" : "Connecting"}
-                            </span>
-                        </div>
-                        <div class="flex justify-between border-b border-zinc-800 pb-2">
-                            <span>Live Website</span>
-                            <a href="https://untileverycage.org" target="_blank" rel="noopener noreferrer" class="text-[var(--color-schematic-primary)] hover:underline truncate ml-4">untileverycage.org</a>
+                        <div class="flex flex-wrap gap-2 justify-between border-b border-zinc-800 pb-2">
+                            <span>Website</span>
+                            <a
+                                href="https://untileverycage.org/"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="text-[var(--color-schematic-primary)] hover:underline"
+                            >untileverycage.org ↗</a>
                         </div>
                         <div class="flex justify-between border-b border-zinc-800 pb-2">
                             <span>Source</span>
-                            <a href="https://github.com/eliperez-dev/UntilEveryCage" target="_blank" rel="noopener noreferrer" class="text-[var(--color-schematic-primary)] hover:underline truncate ml-4">github.com</a>
-                        </div>
-                        
-                        <div class="pt-2 text-[var(--color-schematic-primary)]">
-                            > {statusMessage}
+                            <a
+                                href="https://github.com/eliperez-dev/UntilEveryCage"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="text-[var(--color-schematic-primary)] hover:underline"
+                            >GitHub ↗</a>
                         </div>
                     </div>
-
-                    <button 
+                    <button
+                        type="button"
                         onclick={locateUser}
-                        disabled={isLocating}
-                        class="mt-6 w-full py-3 bg-[var(--color-schematic-primary)]/10 border border-[var(--color-schematic-primary)] text-[var(--color-schematic-primary)] font-mono text-xs font-bold hover:bg-[var(--color-schematic-primary)] hover:text-black transition-all uppercase tracking-wider flex items-center justify-center gap-2 group disabled:opacity-50 disabled:cursor-not-allowed"
+                        disabled={locating}
+                        class="mt-6 w-full py-3 bg-[var(--color-schematic-primary)]/10 border border-[var(--color-schematic-primary)] text-[var(--color-schematic-primary)] font-mono text-xs font-bold hover:bg-[var(--color-schematic-primary)] hover:text-black transition-all uppercase tracking-wider disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                        <span>{isLocating ? 'Locating...' : 'Find Local Facilities'}</span>
+                        {locating ? 'Locating…' : 'Find Local Facilities'}
                     </button>
-                </div>
-
-                <div class="text-zinc-500 font-mono text-xs leading-relaxed">
-                    <p class="mb-2">
-                        <strong class="text-zinc-300">About:</strong> The largest animal agriculture mapping project ever built. Mapping 56,000 locations across 10 countries and 4 languages, serving over 3,000 users.
+                    <p class="mt-3 font-mono text-xs text-zinc-400 leading-relaxed">
+                        This shares your approximate location with untileverycage.org.
                     </p>
+                    <p role="status" class="font-mono text-xs text-amber-300 empty:hidden mt-3">{notice}</p>
                 </div>
             </div>
 
-            <!-- Right Panel: The Viewer -->
-            <div 
-                class="lg:col-span-9 animate-on-scroll delay-200"
-                use:viewport
-            >
-
-    <div class="md:hidden mb-3 w-full bg-zinc-900/80 border border-zinc-700 p-3 backdrop-blur-sm flex justify-between items-center font-mono text-xs text-[var(--color-schematic-primary)] shadow-sm">
-        <div class="flex-1 text-left">LAT: {displayLat}</div>
-        <div class="flex-1 text-center">LNG: {displayLng}</div>
-        <div class="flex-1 text-right">ALT: {displayAlt}</div>
-    </div>
-
-    <div class="relative w-full border border-zinc-700 bg-black/50 overflow-hidden" style="aspect-ratio: 16/9;">
-
-        <div class="absolute -top-1 -left-1 w-4 h-4 border-t-2 border-l-2 border-[var(--color-schematic-primary)] z-30"></div>
-        <div class="absolute -top-1 -right-1 w-4 h-4 border-t-2 border-r-2 border-[var(--color-schematic-primary)] z-30"></div>
-        <div class="absolute -bottom-1 -left-1 w-4 h-4 border-b-2 border-l-2 border-[var(--color-schematic-primary)] z-30"></div>
-        <div class="absolute -bottom-1 -right-1 w-4 h-4 border-b-2 border-r-2 border-[var(--color-schematic-primary)] z-30"></div>
-
-        {#if locationEnabled && !isLocating}
-            <iframe
-                src={iframeUrl}
-                title="Until Every Cage Is Empty"
-                allow="geolocation"
-                class="absolute inset-0 w-full h-full border-0"
-            ></iframe>
-        {:else}
-            <div class="absolute inset-0 flex items-center justify-center flex-col gap-4">
-                <div class="w-16 h-16 border-2 border-zinc-800 rounded-full flex items-center justify-center animate-[spin_10s_linear_infinite]">
-                    <div class="w-12 h-12 border-t-2 border-[var(--color-schematic-primary)] rounded-full"></div>
+            <div class="min-w-0 lg:col-span-9 animate-on-scroll delay-200" use:viewport>
+                <div class="relative w-full border border-zinc-700 bg-black/50 overflow-hidden h-[clamp(24rem,70svh,36rem)] lg:h-auto lg:aspect-video">
+                    <div class="pointer-events-none absolute inset-0 z-10" aria-hidden="true">
+                        {#each ['top-0 left-0 border-t-2 border-l-2', 'top-0 right-0 border-t-2 border-r-2', 'bottom-0 left-0 border-b-2 border-l-2', 'bottom-0 right-0 border-b-2 border-r-2'] as corner}
+                            <span class="absolute h-4 w-4 border-[var(--color-schematic-primary)] {corner}"></span>
+                        {/each}
+                    </div>
+                    <iframe
+                        bind:this={map}
+                        src={mapUrl}
+                        title="Until Every Cage Is Empty"
+                        loading="lazy"
+                        referrerpolicy="no-referrer"
+                        class="absolute inset-0 w-full h-full border-0"
+                    ></iframe>
                 </div>
-                <p class="font-mono text-zinc-600 text-sm tracking-widest animate-pulse">Initializing...</p>
+                <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs text-zinc-400">
+                    <span>Map center</span>
+                    <span class="text-[var(--color-schematic-primary)]">{center.lat.toFixed(3)}°, {center.lng.toFixed(3)}°</span>
+                    <span>Zoom {center.zoom}</span>
+                </div>
             </div>
-        {/if}
-    </div>
-</div>
         </div>
     </div>
 </section>

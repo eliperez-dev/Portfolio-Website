@@ -47,6 +47,18 @@
         }
     }
 
+    // Keep the MP4 out of the initial request waterfall, even in browsers
+    // which fetch most of the file for preload="metadata".
+    function nearVideo(node: HTMLVideoElement) {
+        const observer = new IntersectionObserver(([entry]) => {
+            if (!entry.isIntersecting) return;
+            observer.disconnect();
+            node.src = node.dataset.preview!;
+        }, { rootMargin: '180px' });
+        observer.observe(node);
+        return { destroy() { observer.disconnect(); } };
+    }
+
     function isVideo(filename: string) {
         return filename.toLowerCase().endsWith('.mp4') || filename.toLowerCase().endsWith('.webm');
     }
@@ -101,7 +113,8 @@
                     {#if isVideo(image)}
                          <div class="w-full h-full flex items-center justify-center bg-black relative">
                             <video 
-                                src="/galleries/{path}/{image}#t=0.1"
+                                use:nearVideo
+                                data-preview="/galleries/{path}/{image}#t=0.1"
                                 class="w-full h-full object-cover opacity-70 group-hover:opacity-100 transition-opacity"
                                 preload="metadata"
                                 muted
@@ -115,7 +128,12 @@
                         </div>
                     {:else}
                         <img
-                            src="/galleries/{path}/{image}"
+                            src="/galleries/{path}/{image}.webp"
+                            decoding="async"
+                            onerror={(event) => {
+                                const img = event.currentTarget;
+                                if (img instanceof HTMLImageElement && img.src.endsWith('.webp')) img.src = `/galleries/${path}/${image}`;
+                            }}
                             alt="Project screenshot"
                             class="w-full h-full object-cover opacity-70 group-hover:opacity-100 transition-opacity"
                             loading="lazy"
@@ -220,6 +238,7 @@
 
 			<button
 				class="absolute top-4 right-4 text-white hover:text-[var(--color-schematic-primary)] bg-black/50 p-2 rounded-full backdrop-blur-sm transition-colors z-20"
+				aria-label="Close gallery preview"
 				onclick={closeImage}
 			>
 				<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">

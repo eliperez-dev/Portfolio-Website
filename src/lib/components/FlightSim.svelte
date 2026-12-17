@@ -1,5 +1,6 @@
 <script lang="ts">
     import { viewport } from '$lib/actions';
+    import FlightPlayer from './FlightPlayer.svelte';
 </script>
 
 <section id="flight-sim" class="py-20 relative border-t border-zinc-800 overflow-hidden">
@@ -7,10 +8,10 @@
 
     <div class="container mx-auto px-6 relative z-10">
         <h2
-            class="text-3xl font-bold font-mono text-white flex items-center gap-4 mb-12 animate-on-scroll"
+            class="text-2xl sm:text-3xl font-bold font-mono text-white flex items-center gap-4 mb-12 animate-on-scroll"
             use:viewport
         >
-            <span class="text-[var(--color-schematic-primary)]">03.</span> Showcase: Browser Flight Simulator
+            <span class="text-[var(--color-schematic-primary)]">04.</span> Showcase: Browser Flight Simulator
         </h2>
 
         <div class="grid lg:grid-cols-12 gap-8 items-start">
@@ -22,11 +23,14 @@
             >
                 <div class="border border-zinc-800 bg-zinc-900/80 p-6 backdrop-blur-sm">
                     <h3 class="text-white font-mono font-bold mb-4 flex items-center gap-2">
-                        <div class="w-2 h-2 bg-[var(--color-schematic-primary)] animate-pulse rounded-full"></div>
+                        <span class="w-2 h-2 bg-[var(--color-schematic-primary)] rounded-full"></span>
                         About
                     </h3>
-                    <p class="font-mono text-xs text-zinc-400 leading-relaxed mb-5">
-                        Written in <span class="text-white font-bold">pure Rust</span>, compiled to WebAssembly. Per-surface Cessna 172 aerodynamic model based on Khan & Nahon (2015), an infinite procedural world, and live multiplayer. No JavaScript, no backend.
+                    <p class="font-mono text-sm text-zinc-300 leading-relaxed mb-4">
+                        I modeled the Cessna 172 one surface at a time. Move the controls and the simulator calculates how the forces on each wing and tail surface change.
+                    </p>
+                    <p class="font-mono text-sm text-zinc-300 leading-relaxed mb-5">
+                        The physics run in your browser as WebAssembly. A Rust server relays aircraft positions so pilots can fly together.
                     </p>
                     <div class="flex gap-2 flex-wrap">
                         {#each ["Rust", "Bevy 0.18", "Avian3D", "bevy_egui", "WASM", "Tokio", "Axum"] as tech}
@@ -34,13 +38,12 @@
                         {/each}
                     </div>
 
-                    <div class="mt-5 pt-5 border-t border-zinc-800 space-y-1 font-mono text-[11px] text-zinc-500">
-                        <div><span class="text-zinc-400">W/S · A/D</span>: pitch / roll</div>
-                        <div><span class="text-zinc-400">I</span>: start / stop engine</div>
-                        <div><span class="text-zinc-400">+/-</span>: throttle</div>
-                        <div><span class="text-zinc-400">H</span>: pilot's handbook</div>
-                        <div><span class="text-zinc-400">F11</span>: fullscreen</div>
-                    </div>
+                    <a
+                        href="https://github.com/eliperez-dev/browser-flight-sim"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="mt-5 block border-t border-zinc-800 pt-5 text-xs font-mono uppercase tracking-wider text-[var(--color-schematic-primary)] hover:underline"
+                    >View source ↗</a>
                 </div>
             </div>
 
@@ -49,21 +52,7 @@
                 class="lg:col-span-9 animate-on-scroll delay-200"
                 use:viewport
             >
-                <div class="relative w-full border border-zinc-700 bg-black overflow-hidden" style="aspect-ratio: 16/9;">
-
-                    <!-- Corner decorations -->
-                    <div class="absolute -top-1 -left-1 w-4 h-4 border-t-2 border-l-2 border-[var(--color-schematic-primary)] z-30 pointer-events-none"></div>
-                    <div class="absolute -top-1 -right-1 w-4 h-4 border-t-2 border-r-2 border-[var(--color-schematic-primary)] z-30 pointer-events-none"></div>
-                    <div class="absolute -bottom-1 -left-1 w-4 h-4 border-b-2 border-l-2 border-[var(--color-schematic-primary)] z-30 pointer-events-none"></div>
-                    <div class="absolute -bottom-1 -right-1 w-4 h-4 border-b-2 border-r-2 border-[var(--color-schematic-primary)] z-30 pointer-events-none"></div>
-
-                    <iframe
-                        src="/flight-sim/index.html"
-                        title="Browser Flight Simulator"
-                        class="absolute inset-0 w-full h-full border-0"
-                        allow="fullscreen"
-                    ></iframe>
-                </div>
+                <FlightPlayer />
             </div>
 
         </div>
